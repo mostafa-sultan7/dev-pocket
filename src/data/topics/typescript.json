@@ -1,0 +1,46 @@
+[
+  {
+    "id": "ts-narrowing",
+    "categoryId": "typescript",
+    "title": "Type narrowing and discriminated unions",
+    "description": "TypeScript narrows a union type inside branches using typeof, instanceof, in, equality checks and custom type guards. A discriminated union shares a literal field (like kind) so a switch statement narrows to each member and an exhaustive check catches missing cases at compile time.",
+    "codeExample": "type Shape =\n  | { kind: 'circle'; radius: number }\n  | { kind: 'rect'; width: number; height: number };\n\nfunction area(s: Shape): number {\n  switch (s.kind) {\n    case 'circle':\n      return Math.PI * s.radius ** 2;\n    case 'rect':\n      return s.width * s.height;\n    default: {\n      const never: never = s; // compile error if a case is missing\n      return never;\n    }\n  }\n}\nconsole.log(area({ kind: 'rect', width: 2, height: 3 }));",
+    "language": "typescript",
+    "output": "6",
+    "commonMistakes": ["Using `as` casts instead of narrowing; casts hide real bugs.", "Forgetting the exhaustive never check, so new union members silently fall through.", "Expecting typeof null to be 'null' (it is 'object')."],
+    "relatedTopics": ["ts-generics", "js-equality"]
+  },
+  {
+    "id": "ts-generics",
+    "categoryId": "typescript",
+    "title": "Generics with constraints",
+    "description": "Generics let a function or type work with many types while keeping type information. Use extends to constrain what a type parameter must have, and keyof to accept only valid property names.",
+    "codeExample": "function pluck<T, K extends keyof T>(items: T[], key: K): T[K][] {\n  return items.map((item) => item[key]);\n}\n\nconst users = [{ name: 'Ana', age: 31 }, { name: 'Ben', age: 25 }];\nconst names = pluck(users, 'name'); // string[]\nconsole.log(names);\n// pluck(users, 'email'); // Error: not assignable to 'name' | 'age'",
+    "language": "typescript",
+    "output": "[ 'Ana', 'Ben' ]",
+    "commonMistakes": ["Adding a type parameter that's used only once; plain types are clearer.", "Using any inside generic code, which throws away the type safety you wanted.", "Forgetting constraints, then getting 'property does not exist on type T'."],
+    "relatedTopics": ["ts-utility-types", "ts-narrowing"]
+  },
+  {
+    "id": "ts-utility-types",
+    "categoryId": "typescript",
+    "title": "Utility types: Partial, Pick, Omit, Record",
+    "description": "Built-in utility types derive new types from existing ones. Partial makes every property optional, Required the opposite, Pick and Omit select or remove keys, Record maps keys to values, and ReturnType and Parameters read function signatures.",
+    "codeExample": "interface User { id: string; name: string; email: string; admin: boolean }\n\ntype UserPatch = Partial<Omit<User, 'id'>>;\ntype PublicUser = Pick<User, 'id' | 'name'>;\ntype RoleCounts = Record<'admin' | 'member', number>;\n\nconst patch: UserPatch = { name: 'Ana' };\nconst counts: RoleCounts = { admin: 1, member: 12 };\nconsole.log(patch, counts);",
+    "language": "typescript",
+    "output": "{ name: 'Ana' } { admin: 1, member: 12 }",
+    "commonMistakes": ["Using Partial for API inputs where some fields are actually required.", "Overusing Record<string, T>; it claims every key exists. Consider Partial<Record<…>> or Map.", "Re-declaring types by hand instead of deriving them, so they drift apart."],
+    "relatedTopics": ["ts-generics", "ts-unknown-any"]
+  },
+  {
+    "id": "ts-unknown-any",
+    "categoryId": "typescript",
+    "title": "unknown vs any",
+    "description": "any turns off type checking completely. unknown means 'could be anything', and you must narrow it before use. Use unknown for untrusted data like JSON.parse results or caught errors.",
+    "codeExample": "function parseAge(json: string): number | null {\n  const data: unknown = JSON.parse(json);\n  if (typeof data === 'object' && data !== null && 'age' in data && typeof data.age === 'number') {\n    return data.age;\n  }\n  return null;\n}\nconsole.log(parseAge('{\"age\": 30}'));\nconsole.log(parseAge('{\"age\": \"30\"}'));\n\ntry { throw new Error('boom'); }\ncatch (e: unknown) { console.log(e instanceof Error ? e.message : String(e)); }",
+    "language": "typescript",
+    "output": "30\nnull\nboom",
+    "commonMistakes": ["Typing JSON.parse results as your model directly; validate first.", "Assuming caught errors are Error objects; anything can be thrown.", "Silencing compiler errors with any instead of fixing the type."],
+    "relatedTopics": ["ts-narrowing", "rest-errors"]
+  }
+]

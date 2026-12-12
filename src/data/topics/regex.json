@@ -1,0 +1,46 @@
+[
+  {
+    "id": "regex-basics",
+    "categoryId": "regex",
+    "title": "Building blocks",
+    "description": "Character classes match one character: \\d digit, \\w word character, \\s whitespace, [a-z] range, [^…] negation. Quantifiers repeat: * (0+), + (1+), ? (0 or 1), {2,4}. Anchors: ^ start, $ end, \\b word boundary. Flags: g global, i case-insensitive, m multiline, u Unicode.",
+    "codeExample": "const re = /^\\d{3}-\\d{4}$/;\nconsole.log(re.test('555-1234'));\nconsole.log(re.test('5551234'));\nconsole.log('cat concat category'.match(/\\bcat\\b/g));",
+    "language": "javascript",
+    "output": "true\nfalse\n[ 'cat' ]",
+    "commonMistakes": ["Forgetting anchors, so /\\d{3}/ matches inside '12345'.", "Not escaping special characters like . ( ) [ ] ? + * when you want them literally.", "Reusing a /g regex with test() in a loop; lastIndex persists between calls."],
+    "relatedTopics": ["regex-groups", "linux-find-grep"]
+  },
+  {
+    "id": "regex-groups",
+    "categoryId": "regex",
+    "title": "Groups and named captures",
+    "description": "Parentheses capture parts of a match. Named groups (?<name>…) make results readable. (?:…) groups without capturing. In replacements, use $1 or $<name>.",
+    "codeExample": "const m = '2025-06-30'.match(/(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})/);\nconsole.log(m?.groups?.month);\n\nconsole.log('2025-06-30'.replace(/(\\d{4})-(\\d{2})-(\\d{2})/, '$3/$2/$1'));\nconsole.log('a1b2c3'.replace(/(?:[a-z])(\\d)/g, '$1'));",
+    "language": "javascript",
+    "output": "06\n30/06/2025\n123",
+    "commonMistakes": ["Capturing when you only need grouping, which shifts group numbers. Use (?:…).", "Using match() with /g and expecting groups; use matchAll for groups in every match.", "Forgetting that unmatched optional groups are undefined."],
+    "relatedTopics": ["regex-basics", "regex-lookaround"]
+  },
+  {
+    "id": "regex-lookaround",
+    "categoryId": "regex",
+    "title": "Lookahead and lookbehind",
+    "description": "Lookarounds assert that something is (or isn't) next to the match without consuming it: (?=…) positive lookahead, (?!…) negative lookahead, (?<=…) positive lookbehind, (?<!…) negative lookbehind. They're handy for password rules and number formatting.",
+    "codeExample": "// at least 8 chars, one digit, one uppercase\nconst strong = /^(?=.*\\d)(?=.*[A-Z]).{8,}$/;\nconsole.log(strong.test('Secret123'), strong.test('secret123'));\n\n// thousands separators\nconsole.log('1234567'.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ','));\n\n// price digits after a $ sign\nconsole.log('Total: $42'.match(/(?<=\\$)\\d+/)?.[0]);",
+    "language": "javascript",
+    "output": "true false\n1,234,567\n42",
+    "commonMistakes": ["Using one giant regex for complex validation that would be clearer as code.", "Lookbehind isn't supported in every regex engine (older Safari, some grep variants).", "Catastrophic backtracking from nested quantifiers like (a+)+ on long input."],
+    "relatedTopics": ["regex-groups", "regex-common"]
+  },
+  {
+    "id": "regex-common",
+    "categoryId": "regex",
+    "title": "Practical patterns",
+    "description": "A few pragmatic patterns. For emails and URLs, prefer a simple sanity check plus real verification (send an email, or use the URL parser) over a 'perfect' regex.",
+    "codeExample": "const patterns = {\n  email: /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/,\n  hexColor: /^#(?:[0-9a-f]{3}){1,2}$/i,\n  slug: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,\n  isoDate: /^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$/,\n};\nconsole.log(patterns.hexColor.test('#1E90FF'), patterns.slug.test('hello-world'), patterns.isoDate.test('2025-13-01'));",
+    "language": "javascript",
+    "output": "true true false",
+    "commonMistakes": ["Assuming isoDate validation catches impossible dates like 2025-02-31; check with a date library too.", "Rejecting valid emails with overly strict patterns (plus signs, new TLDs).", "Validating URLs with regex instead of new URL(input)."],
+    "relatedTopics": ["regex-basics", "regex-lookaround"]
+  }
+]

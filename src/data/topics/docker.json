@@ -1,0 +1,35 @@
+[
+  {
+    "id": "docker-dockerfile",
+    "categoryId": "docker",
+    "title": "A good Node Dockerfile",
+    "description": "Use a small base image, copy dependency manifests first so the install layer is cached, use a multi-stage build to keep build tools out of the final image, and run as a non-root user.",
+    "codeExample": "FROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM node:22-alpine\nWORKDIR /app\nENV NODE_ENV=production\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY --from=build /app/dist ./dist\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"dist/server.js\"]",
+    "language": "dockerfile",
+    "output": "A small production image where source changes don't trigger a full dependency reinstall.",
+    "commonMistakes": ["COPY . . before npm install, which busts the cache on every change.", "Running as root in production.", "Forgetting a .dockerignore, so node_modules and .git bloat the build context."],
+    "relatedTopics": ["docker-commands", "docker-compose"]
+  },
+  {
+    "id": "docker-commands",
+    "categoryId": "docker",
+    "title": "Everyday commands",
+    "description": "Build an image from a Dockerfile, run a container from an image, and inspect what's running. -p maps host:container ports, -v mounts volumes, --rm removes the container when it exits.",
+    "codeExample": "docker build -t myapp:1.0 .\ndocker run --rm -p 8080:3000 --env-file .env myapp:1.0\ndocker ps                      # running containers\ndocker logs -f <container>\ndocker exec -it <container> sh # shell inside\ndocker system prune            # remove unused data (careful)",
+    "language": "bash",
+    "output": "CONTAINER ID   IMAGE       PORTS                    NAMES\n4c1f2a9e8b7d   myapp:1.0   0.0.0.0:8080->3000/tcp   eager_turing",
+    "commonMistakes": ["Swapping the port order (-p container:host).", "Using the latest tag in production, which makes deploys irreproducible.", "Storing data inside the container filesystem; it disappears with the container. Use volumes."],
+    "relatedTopics": ["docker-dockerfile", "docker-compose", "linux-processes"]
+  },
+  {
+    "id": "docker-compose",
+    "categoryId": "docker",
+    "title": "Docker Compose",
+    "description": "Compose defines multi-container apps in one YAML file. Services reach each other by service name on a shared network. Named volumes persist data, and healthchecks let dependents wait until a service is actually ready.",
+    "codeExample": "services:\n  api:\n    build: .\n    ports: [\"3000:3000\"]\n    environment:\n      DATABASE_URL: postgres://app:secret@db:5432/app\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_USER: app\n      POSTGRES_PASSWORD: secret\n    volumes: [\"pgdata:/var/lib/postgresql/data\"]\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U app\"]\n      interval: 5s\nvolumes:\n  pgdata:",
+    "language": "yaml",
+    "output": "docker compose up -d starts Postgres, waits for it to be healthy, then starts the API.",
+    "commonMistakes": ["Connecting to localhost from one container to another; use the service name (db).", "depends_on without a healthcheck only waits for the container to start, not to be ready.", "Committing real secrets in compose files; use env files or secrets."],
+    "relatedTopics": ["docker-commands", "sd-scaling"]
+  }
+]

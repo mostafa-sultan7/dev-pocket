@@ -1,0 +1,46 @@
+[
+  {
+    "id": "rest-resources",
+    "categoryId": "rest",
+    "title": "Designing resource URLs",
+    "description": "Model nouns as plural collections and use HTTP methods for verbs. Nest only for true ownership, one level deep. Use query parameters for filtering, sorting and searching. Keep URLs lowercase with hyphens.",
+    "codeExample": "GET    /orders?status=open&sort=-created_at\nPOST   /orders\nGET    /orders/981\nPATCH  /orders/981\nDELETE /orders/981\nGET    /orders/981/items\nPOST   /orders/981/cancel     # action that isn't plain CRUD",
+    "language": "http",
+    "output": "A predictable API where clients can guess endpoints.",
+    "commonMistakes": ["Verbs in paths like /getOrders or /createOrder.", "Deep nesting like /users/1/orders/2/items/3/notes.", "Inconsistent pluralization (/user/1 vs /orders)."],
+    "relatedTopics": ["http-methods", "rest-pagination"]
+  },
+  {
+    "id": "rest-pagination",
+    "categoryId": "rest",
+    "title": "Pagination: offset vs cursor",
+    "description": "Offset pagination (?page=3&limit=20) is simple but slow on large tables and skips or duplicates items when data changes. Cursor (keyset) pagination returns an opaque cursor that points to the last item, so it stays fast and consistent.",
+    "codeExample": "GET /messages?limit=20&after=eyJpZCI6MTAyMH0\n\nHTTP/1.1 200 OK\n{\n  \"data\": [ ... ],\n  \"next_cursor\": \"eyJpZCI6MTA0MH0\",\n  \"has_more\": true\n}\n\n-- Server side (keyset):\nSELECT * FROM messages WHERE id > 1020 ORDER BY id LIMIT 21;",
+    "language": "http",
+    "output": "The client keeps requesting with next_cursor until has_more is false.",
+    "commonMistakes": ["OFFSET 100000 on huge tables, which scans and discards rows.", "Exposing raw database ids as cursors that clients then manipulate.", "Not capping the limit, so clients can request 1,000,000 items."],
+    "relatedTopics": ["rest-resources", "sql-indexes"]
+  },
+  {
+    "id": "rest-errors",
+    "categoryId": "rest",
+    "title": "Consistent error responses",
+    "description": "Return the right status code plus a machine-readable body. RFC 9457 (Problem Details) defines a standard shape: type, title, status, detail, plus extra fields like per-field validation errors.",
+    "codeExample": "HTTP/1.1 422 Unprocessable Content\nContent-Type: application/problem+json\n\n{\n  \"type\": \"https://api.example.com/errors/validation\",\n  \"title\": \"Invalid input\",\n  \"status\": 422,\n  \"errors\": { \"email\": \"Must be a valid email address\" }\n}",
+    "language": "http",
+    "output": "The client can show the message next to the email field.",
+    "commonMistakes": ["Leaking stack traces or SQL errors to clients.", "Different error shapes per endpoint.", "Using 500 for validation problems the client can fix."],
+    "relatedTopics": ["http-status-codes", "ts-unknown-any"]
+  },
+  {
+    "id": "rest-versioning",
+    "categoryId": "rest",
+    "title": "Versioning and idempotency keys",
+    "description": "Version breaking changes with a URL prefix (/v2) or a header. Additive changes (new optional fields) don't need a new version. For safe retries of POST, accept an Idempotency-Key header and return the stored result for repeated keys.",
+    "codeExample": "POST /v1/payments HTTP/1.1\nIdempotency-Key: 5f2c8a1e-7d1b-4c1f-9a0e-2b7e3c6d9f10\nContent-Type: application/json\n\n{\"amount\": 1999, \"currency\": \"USD\"}",
+    "language": "http",
+    "output": "Retrying the same request after a timeout returns the original payment instead of charging twice.",
+    "commonMistakes": ["Removing or renaming fields without a version bump.", "Generating a new idempotency key on each retry, which defeats the purpose.", "Versioning every minor change and maintaining too many versions."],
+    "relatedTopics": ["http-methods", "sd-queues"]
+  }
+]

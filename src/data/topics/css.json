@@ -1,0 +1,46 @@
+[
+  {
+    "id": "css-flexbox",
+    "categoryId": "css",
+    "title": "Flexbox essentials",
+    "description": "Flexbox lays items out in one dimension. justify-content aligns along the main axis, align-items along the cross axis. flex: 1 lets an item grow to fill space, and gap adds spacing without margins.",
+    "codeExample": ".toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n}\n.toolbar .search {\n  flex: 1;          /* take remaining space */\n  min-width: 0;     /* allow shrinking below content size */\n}",
+    "language": "css",
+    "output": "Buttons sit at the edges and the search box stretches between them without overflowing.",
+    "commonMistakes": ["Text overflowing flex items: add min-width: 0 to the flex child.", "Mixing up justify-content and align-items when flex-direction is column.", "Using margins for spacing when gap is simpler."],
+    "relatedTopics": ["css-grid", "rn-flexbox"]
+  },
+  {
+    "id": "css-grid",
+    "categoryId": "css",
+    "title": "Responsive grid without media queries",
+    "description": "CSS Grid handles two-dimensional layouts. repeat(auto-fill, minmax(…)) creates as many columns as fit, which gives a responsive card grid with no breakpoints.",
+    "codeExample": ".cards {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));\n  gap: 16px;\n}",
+    "language": "css",
+    "output": "One column on phones, two to three on tablets and four or more on desktops, automatically.",
+    "commonMistakes": ["Confusing auto-fill (keeps empty tracks) with auto-fit (collapses them).", "Fixed pixel widths that overflow small screens.", "Using Grid for simple one-dimensional rows where Flexbox is easier."],
+    "relatedTopics": ["css-flexbox", "css-units"]
+  },
+  {
+    "id": "css-specificity",
+    "categoryId": "css",
+    "title": "Specificity and the cascade",
+    "description": "When rules conflict, the one with higher specificity wins: inline styles, then IDs, then classes, attributes and pseudo-classes, then elements. With equal specificity, the later rule wins. !important overrides normal rules and should be rare.",
+    "codeExample": "/* specificity (id, class, element) */\n#nav .link        { color: blue; }   /* (1,1,0) wins */\n.header .nav .link { color: red; }   /* (0,3,0) */\na.link            { color: green; }  /* (0,1,1) */\n\n/* :where() has zero specificity, easy to override */\n:where(.btn) { padding: 8px 12px; }",
+    "language": "css",
+    "output": "The link is blue.",
+    "commonMistakes": ["Escalating with !important instead of fixing selector structure.", "Styling with IDs, which makes overrides hard.", "Forgetting that source order only matters when specificity is equal."],
+    "relatedTopics": ["css-units"]
+  },
+  {
+    "id": "css-units",
+    "categoryId": "css",
+    "title": "Units: rem, em, %, vh and clamp()",
+    "description": "rem is relative to the root font size (respects user settings), em to the parent's font size, and % to the parent's size. vh and dvh are viewport height; dvh accounts for mobile browser toolbars. clamp(min, preferred, max) creates fluid values.",
+    "codeExample": "html { font-size: 100%; }              /* usually 16px, respects user settings */\nh1 { font-size: clamp(1.75rem, 4vw + 1rem, 3rem); }\n.hero { min-height: 100dvh; }\n.card { padding: 1.5em; }              /* scales with the card's own font size */",
+    "language": "css",
+    "output": "The heading scales smoothly between 28px and 48px, and the hero fills the visible screen on mobile.",
+    "commonMistakes": ["Setting html { font-size: 62.5% } and breaking user font preferences.", "Using 100vh on mobile, where browser toolbars cause overflow. Prefer 100dvh.", "Nesting em values that compound unexpectedly."],
+    "relatedTopics": ["css-grid", "css-specificity"]
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "id": "dp-strategy",
+    "categoryId": "design-patterns",
+    "title": "Strategy",
+    "description": "Strategy puts interchangeable algorithms behind one interface so the caller can swap them at runtime without if/else chains. In TypeScript a strategy is often just a function type.",
+    "codeExample": "type Shipping = (weightKg: number) => number;\n\nconst standard: Shipping = (w) => 5 + w * 1.2;\nconst express: Shipping = (w) => 15 + w * 2;\nconst free: Shipping = () => 0;\n\nconst strategies: Record<string, Shipping> = { standard, express, free };\n\nfunction quote(method: keyof typeof strategies, weight: number) {\n  return strategies[method]!(weight).toFixed(2);\n}\nconsole.log(quote('express', 3));",
+    "language": "typescript",
+    "output": "21.00",
+    "commonMistakes": ["Creating class hierarchies when plain functions would do.", "Leaking strategy-specific options into the shared interface.", "Choosing the strategy deep inside business logic instead of at the edges."],
+    "relatedTopics": ["dp-factory", "dp-observer"]
+  },
+  {
+    "id": "dp-observer",
+    "categoryId": "design-patterns",
+    "title": "Observer (pub/sub)",
+    "description": "Subjects notify subscribed listeners when something happens, which decouples producers from consumers. Always return an unsubscribe function to prevent leaks.",
+    "codeExample": "type Listener<T> = (value: T) => void;\n\nfunction createStore<T>(initial: T) {\n  let state = initial;\n  const listeners = new Set<Listener<T>>();\n  return {\n    get: () => state,\n    set(next: T) { state = next; listeners.forEach((l) => l(state)); },\n    subscribe(l: Listener<T>) { listeners.add(l); return () => listeners.delete(l); },\n  };\n}\n\nconst theme = createStore('light');\nconst unsubscribe = theme.subscribe((t) => console.log('theme:', t));\ntheme.set('dark');\nunsubscribe();\ntheme.set('light');",
+    "language": "typescript",
+    "output": "theme: dark",
+    "commonMistakes": ["Never unsubscribing, which causes memory leaks and updates to unmounted views.", "Notifying synchronously while listeners modify the list.", "Hiding important control flow behind too many events."],
+    "relatedTopics": ["dp-strategy", "react-useeffect"]
+  },
+  {
+    "id": "dp-factory",
+    "categoryId": "design-patterns",
+    "title": "Factory",
+    "description": "A factory centralizes object creation, hiding which concrete type is built and how. It's useful when creation needs configuration, validation or depends on the environment.",
+    "codeExample": "interface Logger { log(msg: string): void }\n\nclass ConsoleLogger implements Logger { log(m: string) { console.log(m); } }\nclass SilentLogger implements Logger { log() {} }\n\nfunction createLogger(env: 'dev' | 'test' | 'prod'): Logger {\n  return env === 'test' ? new SilentLogger() : new ConsoleLogger();\n}\n\ncreateLogger('dev').log('started');",
+    "language": "typescript",
+    "output": "started",
+    "commonMistakes": ["Adding a factory for objects that are trivial to construct.", "A factory that grows into a giant switch; combine it with a registry or Strategy.", "Returning concrete types and losing the abstraction."],
+    "relatedTopics": ["dp-strategy", "dp-adapter"]
+  },
+  {
+    "id": "dp-adapter",
+    "categoryId": "design-patterns",
+    "title": "Adapter",
+    "description": "An adapter converts one interface into the one your code expects. It's ideal for isolating third-party SDKs, so swapping vendors only touches one file.",
+    "codeExample": "// Your app's interface\ninterface Storage { get(key: string): Promise<string | null>; set(key: string, v: string): Promise<void> }\n\n// Adapting a synchronous Map-like API\nclass MemoryStorage implements Storage {\n  private map = new Map<string, string>();\n  async get(k: string) { return this.map.get(k) ?? null; }\n  async set(k: string, v: string) { this.map.set(k, v); }\n}\n\nconst s: Storage = new MemoryStorage();\ns.set('a', '1').then(() => s.get('a')).then(console.log);",
+    "language": "typescript",
+    "output": "1",
+    "commonMistakes": ["Letting vendor types leak through the adapter boundary.", "Building an adapter for a dependency you'll never replace or mock.", "Adapters that also add business logic; keep them thin."],
+    "relatedTopics": ["dp-factory"]
+  }
+]

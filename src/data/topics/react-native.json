@@ -1,0 +1,57 @@
+[
+  {
+    "id": "rn-flexbox",
+    "categoryId": "react-native",
+    "title": "Flexbox defaults in React Native",
+    "description": "React Native uses Flexbox for layout with different defaults than the web: flexDirection is column, alignContent is flex-start, and flexShrink defaults to 0. Every View is a flex container. Use flex: 1 to fill the remaining space and gap for spacing between children.",
+    "codeExample": "<View style={{ flex: 1, padding: 16, gap: 12 }}>\n  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>\n    <Text>Title</Text>\n    <Button title=\"Edit\" onPress={onEdit} />\n  </View>\n  <View style={{ flex: 1, backgroundColor: '#eee' }} />\n</View>",
+    "language": "tsx",
+    "output": "A header row with the title on the left and a button on the right, and a grey panel filling the rest of the screen.",
+    "commonMistakes": ["Expecting row layout by default (it's column).", "Forgetting flex: 1 on the parent, so children with flex: 1 have zero height.", "Long text overflowing a row: add flexShrink: 1 or flex: 1 to the Text."],
+    "relatedTopics": ["css-flexbox", "rn-safe-area"]
+  },
+  {
+    "id": "rn-flatlist",
+    "categoryId": "react-native",
+    "title": "FlatList for long lists",
+    "description": "FlatList renders items lazily, mounting only what's near the viewport, while ScrollView renders everything at once. Provide keyExtractor, keep renderItem cheap, and add getItemLayout when rows have a fixed height for faster scrolling and scrollToIndex.",
+    "codeExample": "<FlatList\n  data={messages}\n  keyExtractor={(m) => m.id}\n  renderItem={({ item }) => <MessageRow message={item} />}\n  ItemSeparatorComponent={Divider}\n  ListEmptyComponent={<EmptyState />}\n  getItemLayout={(_, index) => ({ length: 72, offset: 72 * index, index })}\n  onEndReached={loadMore}\n  onEndReachedThreshold={0.5}\n/>",
+    "language": "tsx",
+    "output": "A smooth, virtualized list that loads more items near the end.",
+    "commonMistakes": ["Mapping hundreds of items inside a ScrollView.", "Nesting a FlatList inside a ScrollView with the same orientation; use ListHeaderComponent instead.", "Creating new inline objects in renderItem for memoized rows on every render."],
+    "relatedTopics": ["react-keys", "react-usememo"]
+  },
+  {
+    "id": "rn-platform",
+    "categoryId": "react-native",
+    "title": "Platform-specific code",
+    "description": "Use Platform.OS or Platform.select for small differences, and .ios.tsx / .android.tsx file extensions for bigger ones. The bundler picks the right file automatically.",
+    "codeExample": "import { Platform, StyleSheet } from 'react-native';\n\nconst styles = StyleSheet.create({\n  card: {\n    ...Platform.select({\n      ios: { shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },\n      android: { elevation: 3 },\n      default: {},\n    }),\n  },\n});\n\n// Button.ios.tsx and Button.android.tsx → import Button from './Button';",
+    "language": "tsx",
+    "output": "Cards get a native-looking shadow on each platform.",
+    "commonMistakes": ["Using shadow* props on Android, where only elevation is drawn.", "Importing './Button.ios' explicitly; import './Button' and let the bundler resolve it.", "Forgetting the web or default branch when targeting more than two platforms."],
+    "relatedTopics": ["rn-flexbox", "rn-safe-area"]
+  },
+  {
+    "id": "rn-safe-area",
+    "categoryId": "react-native",
+    "title": "Safe areas and the keyboard",
+    "description": "Phones have notches, home indicators and status bars. Wrap your app in SafeAreaProvider and use useSafeAreaInsets() to pad content. For forms, use keyboardShouldPersistTaps on scroll views and KeyboardAvoidingView (behavior 'padding' on iOS) so inputs stay visible.",
+    "codeExample": "import { useSafeAreaInsets } from 'react-native-safe-area-context';\n\nfunction Footer() {\n  const insets = useSafeAreaInsets();\n  return <View style={{ paddingBottom: insets.bottom + 12 }}><Button title=\"Save\" /></View>;\n}\n\n<KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>\n  <ScrollView keyboardShouldPersistTaps=\"handled\">{/* inputs */}</ScrollView>\n</KeyboardAvoidingView>",
+    "language": "tsx",
+    "output": "Buttons sit above the home indicator, and inputs scroll above the keyboard.",
+    "commonMistakes": ["Hard-coding status bar heights.", "Taps on buttons dismissing the keyboard without registering: set keyboardShouldPersistTaps.", "Applying insets twice when a navigation header already handles the top inset."],
+    "relatedTopics": ["rn-flexbox", "rn-platform"]
+  },
+  {
+    "id": "rn-fetch",
+    "categoryId": "react-native",
+    "title": "Fetching data safely",
+    "description": "fetch only rejects on network failure, not on HTTP errors. Check response.ok. Abort requests when a component unmounts or a newer request starts, and type parsed JSON as unknown until validated.",
+    "codeExample": "useEffect(() => {\n  const controller = new AbortController();\n  (async () => {\n    try {\n      const res = await fetch(`https://api.example.com/items?q=${encodeURIComponent(q)}`, { signal: controller.signal });\n      if (!res.ok) throw new Error(`HTTP ${res.status}`);\n      setItems(await res.json());\n    } catch (e) {\n      if ((e as Error).name !== 'AbortError') setError(String(e));\n    }\n  })();\n  return () => controller.abort();\n}, [q]);",
+    "language": "tsx",
+    "output": "Typing quickly only shows results for the latest query; HTTP errors are reported.",
+    "commonMistakes": ["Assuming fetch throws on 404 or 500.", "Not encoding query parameters.", "Setting state after unmount from a slow request (race conditions)."],
+    "relatedTopics": ["js-async-await", "http-status-codes", "react-useeffect"]
+  }
+]

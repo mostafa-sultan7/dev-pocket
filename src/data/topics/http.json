@@ -1,0 +1,46 @@
+[
+  {
+    "id": "http-methods",
+    "categoryId": "http",
+    "title": "Methods and idempotency",
+    "description": "GET reads, POST creates or triggers an action, PUT replaces, PATCH partially updates and DELETE removes. GET, HEAD, PUT and DELETE are idempotent: repeating the same request has the same effect as sending it once. GET and HEAD are also safe (no side effects). POST is neither.",
+    "codeExample": "GET /users/42 HTTP/1.1\nHost: api.example.com\nAccept: application/json\n\nPATCH /users/42 HTTP/1.1\nContent-Type: application/json\n\n{\"email\": \"ana@example.com\"}",
+    "language": "http",
+    "output": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\": 42, \"email\": \"ana@example.com\"}",
+    "commonMistakes": ["Changing data with GET; crawlers and prefetching will trigger it.", "Retrying POST requests automatically, which can create duplicates. Use idempotency keys.", "Sending a request body with GET; many servers and proxies ignore it."],
+    "relatedTopics": ["http-status-codes", "rest-resources"]
+  },
+  {
+    "id": "http-status-codes",
+    "categoryId": "http",
+    "title": "Status codes that matter",
+    "description": "2xx success: 200 OK, 201 Created, 204 No Content. 3xx redirection: 301 permanent, 302 or 307 temporary, 304 Not Modified. 4xx client error: 400 Bad Request, 401 Unauthenticated, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Unprocessable Content, 429 Too Many Requests. 5xx server error: 500, 502 Bad Gateway, 503 Unavailable, 504 Gateway Timeout.",
+    "codeExample": "HTTP/1.1 201 Created\nLocation: /orders/981\n\nHTTP/1.1 429 Too Many Requests\nRetry-After: 30",
+    "language": "http",
+    "output": "The client creates the resource at /orders/981, then later backs off for 30 seconds.",
+    "commonMistakes": ["Returning 200 with {\"error\": …} in the body.", "Mixing up 401 (who are you?) and 403 (I know you, but no).", "Retrying 4xx errors; only some 5xx and 429 are worth retrying, with backoff."],
+    "relatedTopics": ["http-methods", "rest-errors"]
+  },
+  {
+    "id": "http-caching",
+    "categoryId": "http",
+    "title": "Caching headers",
+    "description": "Cache-Control sets how long a response can be reused (max-age) and by whom (public or private, no-store). ETag and Last-Modified enable conditional requests: the client sends If-None-Match and the server replies 304 Not Modified with no body when nothing changed.",
+    "codeExample": "HTTP/1.1 200 OK\nCache-Control: public, max-age=3600\nETag: \"v7-af31\"\n\nGET /catalog HTTP/1.1\nIf-None-Match: \"v7-af31\"\n\nHTTP/1.1 304 Not Modified",
+    "language": "http",
+    "output": "The second request skips downloading the body because the content didn't change.",
+    "commonMistakes": ["Caching personalized responses as public, which can leak data through CDNs.", "Using long max-age on files without content hashes in their names.", "Confusing no-cache (revalidate before use) with no-store (never store)."],
+    "relatedTopics": ["sd-caching", "http-status-codes"]
+  },
+  {
+    "id": "http-cors",
+    "categoryId": "http",
+    "title": "CORS in one page",
+    "description": "Browsers block cross-origin reads unless the server opts in with Access-Control-Allow-Origin. 'Non-simple' requests (custom headers, JSON content type, PUT and DELETE) first send an OPTIONS preflight. CORS is enforced by browsers, not by servers or mobile apps.",
+    "codeExample": "OPTIONS /api/items HTTP/1.1\nOrigin: https://app.example.com\nAccess-Control-Request-Method: PUT\nAccess-Control-Request-Headers: content-type\n\nHTTP/1.1 204 No Content\nAccess-Control-Allow-Origin: https://app.example.com\nAccess-Control-Allow-Methods: GET, PUT\nAccess-Control-Allow-Headers: content-type\nAccess-Control-Max-Age: 600",
+    "language": "http",
+    "output": "The browser caches the preflight for 10 minutes and sends the real PUT.",
+    "commonMistakes": ["Using Access-Control-Allow-Origin: * together with credentials (not allowed).", "Thinking CORS protects your API; it doesn't stop curl or mobile apps. Use authentication.", "Forgetting to handle OPTIONS on the server."],
+    "relatedTopics": ["http-methods"]
+  }
+]

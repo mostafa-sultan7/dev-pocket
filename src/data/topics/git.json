@@ -1,0 +1,46 @@
+[
+  {
+    "id": "git-basics",
+    "categoryId": "git",
+    "title": "Everyday workflow",
+    "description": "Typical loop: check what changed, stage the parts you want, commit with a clear message, and sync with the remote. git add -p lets you stage hunks interactively for focused commits.",
+    "codeExample": "git status\ngit diff                  # unstaged changes\ngit add -p                # stage hunks interactively\ngit diff --staged         # what will be committed\ngit commit -m \"Add login form validation\"\ngit pull --rebase         # update without merge commits\ngit push",
+    "language": "bash",
+    "output": "[main 3f2a9c1] Add login form validation\n 2 files changed, 41 insertions(+), 3 deletions(-)",
+    "commonMistakes": ["Running git add . and committing unrelated or secret files. Check git status first and use .gitignore.", "Vague commit messages like 'fix'.", "Pulling with merge by default and creating noisy merge commits; consider pull.rebase=true."],
+    "relatedTopics": ["git-branching", "git-undo"]
+  },
+  {
+    "id": "git-branching",
+    "categoryId": "git",
+    "title": "Branches, merge and rebase",
+    "description": "Create a branch per change. Merging keeps history as it happened and adds a merge commit. Rebasing replays your commits on top of the target for a linear history. Only rebase commits that haven't been shared, or coordinate with your team.",
+    "codeExample": "git switch -c feature/search   # create and switch\n# ...commit work...\ngit fetch origin\ngit rebase origin/main         # replay on latest main\n# fix conflicts, then:\ngit add <files> && git rebase --continue\ngit push --force-with-lease    # safe force-push of your branch",
+    "language": "bash",
+    "output": "Successfully rebased and updated refs/heads/feature/search.",
+    "commonMistakes": ["Rebasing a shared branch and force-pushing over teammates' work.", "Using --force instead of --force-with-lease.", "Letting feature branches drift for weeks, which causes painful conflicts."],
+    "relatedTopics": ["git-basics", "git-undo"]
+  },
+  {
+    "id": "git-undo",
+    "categoryId": "git",
+    "title": "Undoing things",
+    "description": "Pick the right tool. restore discards working-tree changes, restore --staged unstages, commit --amend fixes the last commit, revert creates a new commit that undoes an old one (safe for shared history), and reset moves the branch pointer (rewrites history). git reflog finds 'lost' commits.",
+    "codeExample": "git restore app.ts               # discard local edits to a file\ngit restore --staged app.ts      # unstage, keep edits\ngit commit --amend -m \"Better message\"\ngit revert 3f2a9c1               # undo a pushed commit safely\ngit reset --soft HEAD~1          # undo last commit, keep changes staged\ngit reflog                       # find a commit after a bad reset",
+    "language": "bash",
+    "output": "HEAD is now at 9b1d2e0 Previous commit",
+    "commonMistakes": ["Using reset --hard with uncommitted work you wanted to keep.", "Amending or resetting commits that are already pushed and shared.", "Forgetting that reflog can usually recover 'lost' commits for about 90 days."],
+    "relatedTopics": ["git-basics", "git-stash"]
+  },
+  {
+    "id": "git-stash",
+    "categoryId": "git",
+    "title": "Stash work in progress",
+    "description": "git stash shelves uncommitted changes so you can switch context, then reapply them later. Name stashes and include untracked files with -u.",
+    "codeExample": "git stash push -u -m \"half-done search\"\ngit switch main && git pull\ngit switch feature/search\ngit stash list\ngit stash pop            # reapply and remove\n# or: git stash apply stash@{1}  (reapply, keep in list)",
+    "language": "bash",
+    "output": "stash@{0}: On feature/search: half-done search",
+    "commonMistakes": ["Forgetting -u, so new untracked files are left behind.", "Building up many unnamed stashes and losing track of them.", "Using stash as long-term storage instead of a WIP commit on a branch."],
+    "relatedTopics": ["git-undo", "git-branching"]
+  }
+]

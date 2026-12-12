@@ -1,0 +1,68 @@
+[
+  {
+    "id": "js-equality",
+    "categoryId": "javascript",
+    "title": "== vs ===",
+    "description": "=== (strict equality) compares value and type without conversion. == (loose equality) converts operands to a common type first, which leads to surprising results. Use === by default; the one common exception is `x == null`, which is true for both null and undefined.",
+    "codeExample": "console.log(0 == '');        // loose\nconsole.log(0 === '');       // strict\nconsole.log(null == undefined);\nconsole.log(null === undefined);\nconsole.log(NaN === NaN);\nconsole.log(Object.is(NaN, NaN));",
+    "language": "javascript",
+    "output": "true\nfalse\ntrue\nfalse\nfalse\ntrue",
+    "commonMistakes": ["Using == with values of different types and relying on implicit conversion.", "Checking for NaN with === (it never equals itself). Use Number.isNaN(x).", "Comparing objects or arrays with === expecting deep equality; it compares references."],
+    "relatedTopics": ["js-truthy", "ts-narrowing"]
+  },
+  {
+    "id": "js-truthy",
+    "categoryId": "javascript",
+    "title": "Truthy, falsy, ?? and ||",
+    "description": "Exactly eight values are falsy: false, 0, -0, 0n, \"\", null, undefined and NaN. Everything else (including [] and {}) is truthy. || returns the right side for any falsy left side, while ?? (nullish coalescing) only does so for null or undefined, which is usually what you want for defaults.",
+    "codeExample": "const count = 0;\nconsole.log(count || 10);\nconsole.log(count ?? 10);\nconsole.log(Boolean([]), Boolean(''));\n\nconst user = { profile: null };\nconsole.log(user.profile?.name ?? 'Anonymous');",
+    "language": "javascript",
+    "output": "10\n0\ntrue false\nAnonymous",
+    "commonMistakes": ["Using || for defaults when 0 or an empty string are valid values.", "Assuming an empty array is falsy: `if (list)` is true for [].", "Mixing ?? with || or && without parentheses, which is a syntax error."],
+    "relatedTopics": ["js-equality", "ts-narrowing"]
+  },
+  {
+    "id": "js-async-await",
+    "categoryId": "javascript",
+    "title": "async/await and Promise.all",
+    "description": "async functions always return a Promise, and await pauses until a promise settles. Awaiting in a loop runs tasks one after another. Start them first and use Promise.all to run them concurrently. Promise.allSettled waits for every promise even if some reject.",
+    "codeExample": "const wait = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\n\nasync function main() {\n  console.time('parallel');\n  const [a, b] = await Promise.all([wait(100, 'A'), wait(100, 'B')]);\n  console.timeEnd('parallel');\n  console.log(a, b);\n\n  const results = await Promise.allSettled([wait(10, 1), Promise.reject(new Error('x'))]);\n  console.log(results.map((r) => r.status));\n}\nmain();",
+    "language": "javascript",
+    "output": "parallel: ~100ms\nA B\n[ 'fulfilled', 'rejected' ]",
+    "commonMistakes": ["Forgetting await, so you get a pending Promise instead of a value.", "Using forEach with async callbacks; forEach doesn't wait. Use for...of or Promise.all with map.", "Not handling rejections: wrap awaits in try/catch or add .catch()."],
+    "relatedTopics": ["js-event-loop", "rn-fetch"]
+  },
+  {
+    "id": "js-event-loop",
+    "categoryId": "javascript",
+    "title": "Event loop: microtasks vs macrotasks",
+    "description": "After the current synchronous code finishes, JavaScript drains the microtask queue (promise callbacks, queueMicrotask) before running the next macrotask (setTimeout, I/O). That's why a resolved promise callback runs before a 0 ms timeout.",
+    "codeExample": "console.log('1 sync');\nsetTimeout(() => console.log('4 timeout'), 0);\nPromise.resolve().then(() => console.log('3 microtask'));\nconsole.log('2 sync');",
+    "language": "javascript",
+    "output": "1 sync\n2 sync\n3 microtask\n4 timeout",
+    "commonMistakes": ["Expecting setTimeout(fn, 0) to run immediately.", "Blocking the event loop with heavy synchronous work, which freezes UI and timers.", "Recursively scheduling microtasks, which starves timers and rendering."],
+    "relatedTopics": ["js-async-await"]
+  },
+  {
+    "id": "js-closures",
+    "categoryId": "javascript",
+    "title": "Closures",
+    "description": "A closure is a function that remembers the variables from the scope where it was created, even after that scope has returned. Closures power private state, factories and callbacks.",
+    "codeExample": "function counter() {\n  let count = 0;\n  return () => ++count;\n}\nconst next = counter();\nnext();\nconsole.log(next());\n\n// let creates a new binding per iteration\nfor (let i = 0; i < 3; i++) setTimeout(() => console.log(i));",
+    "language": "javascript",
+    "output": "2\n0\n1\n2",
+    "commonMistakes": ["Using var in loops with async callbacks (all callbacks see the final value).", "Stale closures in React hooks that capture old state; see the useEffect topic.", "Accidentally keeping large objects alive through long-lived closures."],
+    "relatedTopics": ["react-useeffect", "js-event-loop"]
+  },
+  {
+    "id": "js-array-methods",
+    "categoryId": "javascript",
+    "title": "map, filter, reduce, find",
+    "description": "Array methods let you transform data without mutation. map transforms each item, filter keeps matching items, reduce folds into one value, and find returns the first match (or undefined). sort mutates in place, so copy first or use toSorted().",
+    "codeExample": "const orders = [\n  { id: 1, total: 30, paid: true },\n  { id: 2, total: 45, paid: false },\n  { id: 3, total: 25, paid: true },\n];\nconst paidTotal = orders.filter((o) => o.paid).reduce((sum, o) => sum + o.total, 0);\nconsole.log(paidTotal);\nconsole.log(orders.map((o) => o.id));\nconsole.log(orders.find((o) => o.total > 40)?.id);\nconsole.log([10, 9, 1].toSorted());",
+    "language": "javascript",
+    "output": "55\n[ 1, 2, 3 ]\n2\n[ 1, 10, 9 ]",
+    "commonMistakes": ["Calling sort() without a comparator on numbers; it sorts as strings. Use (a, b) => a - b.", "Forgetting the initial value in reduce, which throws on empty arrays.", "Using map for side effects only; use forEach or for...of."],
+    "relatedTopics": ["js-closures", "ts-utility-types"]
+  }
+]

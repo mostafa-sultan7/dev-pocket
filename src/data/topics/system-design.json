@@ -1,0 +1,46 @@
+[
+  {
+    "id": "sd-caching",
+    "categoryId": "system-design",
+    "title": "Caching strategies",
+    "description": "Cache-aside: the app reads from the cache, and on a miss loads from the database and fills the cache. Write-through writes to the cache and the database together. Use TTLs plus explicit invalidation on writes. Watch for stampedes when a hot key expires and many requests hit the database at once.",
+    "codeExample": "read(key):\n  value = cache.get(key)\n  if value: return value            # hit\n  value = db.query(key)             # miss\n  cache.set(key, value, ttl=300s)\n  return value\n\nupdate(key, value):\n  db.write(key, value)\n  cache.delete(key)                 # invalidate, not update",
+    "language": "text",
+    "output": "Hot reads are served from memory; the database only sees misses and writes.",
+    "commonMistakes": ["Caching without TTLs, so stale data lives forever.", "Updating the cache before the database commit succeeds.", "Caching per-user data under shared keys, which leaks data between users."],
+    "relatedTopics": ["http-caching", "sd-scaling"]
+  },
+  {
+    "id": "sd-scaling",
+    "categoryId": "system-design",
+    "title": "Horizontal scaling and load balancing",
+    "description": "Vertical scaling adds power to one machine. Horizontal scaling adds more machines behind a load balancer. That requires stateless app servers: keep sessions in a shared store and files in object storage. Scale reads with replicas and writes with sharding.",
+    "codeExample": "            ┌─────────────┐\nclients ──▶ │ load balancer│ ──▶ app-1 ┐\n            └─────────────┘ ──▶ app-2 ├──▶ cache (Redis)\n                             ──▶ app-3 ┘──▶ DB primary ──▶ read replicas",
+    "language": "text",
+    "output": "Any app server can handle any request, so instances can be added or removed freely.",
+    "commonMistakes": ["Keeping sessions or uploads on local disk, so users lose state when routed elsewhere.", "Reading your own writes from a lagging replica.", "Scaling app servers while the database is the real bottleneck."],
+    "relatedTopics": ["sd-caching", "sd-cap"]
+  },
+  {
+    "id": "sd-queues",
+    "categoryId": "system-design",
+    "title": "Message queues and async work",
+    "description": "Queues decouple producers from consumers and absorb traffic spikes. Most queues deliver at least once, so consumers must be idempotent. Use retries with exponential backoff and a dead-letter queue for messages that keep failing.",
+    "codeExample": "API  ──enqueue(\"send-receipt\", orderId)──▶ [ queue ] ──▶ worker\nworker:\n  if processed(orderId): ack; return      # idempotency check\n  sendEmail(orderId)\n  markProcessed(orderId); ack\n  on error: retry with backoff (1s, 2s, 4s…) then → dead-letter queue",
+    "language": "text",
+    "output": "The API responds fast; emails go out reliably even if the mail provider has a hiccup.",
+    "commonMistakes": ["Assuming exactly-once delivery.", "Infinite retries of a poison message that blocks the queue.", "Putting huge payloads in messages instead of a reference id."],
+    "relatedTopics": ["rest-versioning", "sd-scaling"]
+  },
+  {
+    "id": "sd-cap",
+    "categoryId": "system-design",
+    "title": "Consistency and the CAP theorem",
+    "description": "During a network partition, a distributed system must choose between consistency (every read sees the latest write) and availability (every request gets a response). Many systems pick per operation: strong consistency for money, eventual consistency for feeds and counters.",
+    "codeExample": "Strong:   write → replicate to quorum → ack   (slower, always fresh)\nEventual: write → ack → replicate later        (fast, briefly stale)\n\nQuorum rule (N replicas): R + W > N  ⇒ reads see the latest write\nexample: N=3, W=2, R=2",
+    "language": "text",
+    "output": "Choose per feature: account balance = strong; like count = eventual.",
+    "commonMistakes": ["Treating CAP as 'pick any two' at all times; it's about behaviour during partitions.", "Using eventual consistency where users must see their own writes immediately.", "Ignoring clock skew when ordering events across machines."],
+    "relatedTopics": ["sd-scaling", "sql-indexes"]
+  }
+]

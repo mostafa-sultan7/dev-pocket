@@ -1,0 +1,5 @@
+[
+  { "icon": "library", "title": "Your offline dev reference", "body": "JavaScript, TypeScript, React, React Native, Git, Linux, SQL, HTTP, REST, patterns, system design, Docker, CSS and regex, all in your pocket." },
+  { "icon": "code-slash", "title": "Code you can trust", "body": "Every topic has a short explanation, a highlighted example with its output, common mistakes and related topics. Copy any snippet in one tap." },
+  { "icon": "airplane", "title": "Works on a plane", "body": "No account and no network. Bookmark favourites and pick up where you left off." }
+]

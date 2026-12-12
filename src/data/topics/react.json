@@ -1,0 +1,46 @@
+[
+  {
+    "id": "react-usestate",
+    "categoryId": "react",
+    "title": "useState and functional updates",
+    "description": "useState returns the current value and a setter. Updates are applied on the next render, so reading state right after setting it gives the old value. When the new state depends on the previous one, pass a function to the setter. Never mutate state objects or arrays; create new ones.",
+    "codeExample": "function Counter() {\n  const [count, setCount] = useState(0);\n  const addThree = () => {\n    setCount((c) => c + 1);\n    setCount((c) => c + 1);\n    setCount((c) => c + 1);\n  };\n  return <button onClick={addThree}>{count}</button>;\n}\n\n// Updating arrays immutably\nsetTodos((todos) => [...todos, newTodo]);\nsetTodos((todos) => todos.filter((t) => t.id !== id));",
+    "language": "tsx",
+    "output": "Each click increases the count by 3.",
+    "commonMistakes": ["Calling setCount(count + 1) three times; it only adds 1 because count is stale.", "Mutating state (todos.push(x)) and then calling setTodos(todos); React may not re-render.", "Storing values that can be derived from props or other state."],
+    "relatedTopics": ["react-useeffect", "react-usememo"]
+  },
+  {
+    "id": "react-useeffect",
+    "categoryId": "react",
+    "title": "useEffect dependencies and cleanup",
+    "description": "useEffect synchronizes a component with something outside React (subscriptions, timers, network). List every reactive value the effect reads in the dependency array. Return a cleanup function to undo the effect. It runs before the next effect and on unmount.",
+    "codeExample": "function Clock({ intervalMs }: { intervalMs: number }) {\n  const [now, setNow] = useState(() => new Date());\n  useEffect(() => {\n    const id = setInterval(() => setNow(new Date()), intervalMs);\n    return () => clearInterval(id); // cleanup\n  }, [intervalMs]);\n  return <p>{now.toLocaleTimeString()}</p>;\n}",
+    "language": "tsx",
+    "output": "The time updates every intervalMs; changing intervalMs restarts the timer cleanly.",
+    "commonMistakes": ["Leaving out dependencies, which causes stale values (stale closures).", "Using effects to compute derived data; compute it during render instead.", "Forgetting cleanup, which leaks intervals and listeners and causes updates after unmount."],
+    "relatedTopics": ["react-usestate", "js-closures"]
+  },
+  {
+    "id": "react-keys",
+    "categoryId": "react",
+    "title": "Keys in lists",
+    "description": "Keys tell React which item is which between renders, so state and DOM nodes stay attached to the right item. Use a stable, unique id from your data. Array indexes break when items are inserted, removed or reordered.",
+    "codeExample": "{todos.map((todo) => (\n  <TodoRow key={todo.id} todo={todo} />\n))}",
+    "language": "tsx",
+    "output": "Each row keeps its own input state even when the list is reordered.",
+    "commonMistakes": ["Using index as key for lists that change order or have deletions.", "Generating keys with Math.random() on every render, which remounts every row.", "Putting the key on an inner element instead of the outermost element returned by map."],
+    "relatedTopics": ["rn-flatlist", "react-usestate"]
+  },
+  {
+    "id": "react-usememo",
+    "categoryId": "react",
+    "title": "useMemo and useCallback",
+    "description": "useMemo caches a computed value and useCallback caches a function between renders, until their dependencies change. They help when a calculation is expensive or when a stable reference is needed (for memoized children or effect dependencies). Don't wrap everything; measure first.",
+    "codeExample": "const visible = useMemo(\n  () => items.filter((i) => i.name.toLowerCase().includes(query.toLowerCase())),\n  [items, query],\n);\n\nconst onSelect = useCallback((id: string) => setSelected(id), []);\n\nconst Row = memo(function Row({ item, onSelect }: RowProps) {\n  return <Item onPress={() => onSelect(item.id)} />;\n});",
+    "language": "tsx",
+    "output": "Filtering only reruns when items or query change; Row skips re-renders when its props are unchanged.",
+    "commonMistakes": ["Memoizing cheap calculations, which adds overhead and noise.", "Missing dependencies, so memoized values go stale.", "Passing a new object or inline function to a memo() child, which defeats memoization."],
+    "relatedTopics": ["react-usestate", "rn-flatlist"]
+  }
+]

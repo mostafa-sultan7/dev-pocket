@@ -1,0 +1,46 @@
+[
+  {
+    "id": "sql-joins",
+    "categoryId": "sql",
+    "title": "INNER vs LEFT JOIN",
+    "description": "INNER JOIN returns only rows with a match in both tables. LEFT JOIN returns every row from the left table and fills the right side with NULL when there's no match, which makes it useful for 'including zero' reports.",
+    "codeExample": "-- customers: (1, Ana), (2, Ben)   orders: (10, customer_id 1, total 30)\nSELECT c.name, o.total\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nORDER BY c.name;",
+    "language": "sql",
+    "output": "name | total\nAna  | 30\nBen  | NULL",
+    "commonMistakes": ["Filtering the right table in WHERE (WHERE o.total > 0), which turns a LEFT JOIN into an INNER JOIN. Put the condition in ON.", "Forgetting the join condition, which creates a cross join.", "Duplicate rows when joining one-to-many and then summing values."],
+    "relatedTopics": ["sql-group-by", "sql-indexes"]
+  },
+  {
+    "id": "sql-group-by",
+    "categoryId": "sql",
+    "title": "GROUP BY and HAVING",
+    "description": "GROUP BY collapses rows into groups for aggregates like COUNT, SUM and AVG. WHERE filters rows before grouping, and HAVING filters groups after aggregation.",
+    "codeExample": "SELECT customer_id, COUNT(*) AS orders, SUM(total) AS spent\nFROM orders\nWHERE created_at >= '2025-01-01'\nGROUP BY customer_id\nHAVING SUM(total) > 100\nORDER BY spent DESC;",
+    "language": "sql",
+    "output": "customer_id | orders | spent\n7           | 5      | 420\n3           | 2      | 150",
+    "commonMistakes": ["Selecting a column that's neither grouped nor aggregated (an error in standard SQL).", "Using WHERE with an aggregate (WHERE SUM(total) > 100); use HAVING.", "COUNT(column) skips NULLs while COUNT(*) counts rows."],
+    "relatedTopics": ["sql-joins", "sql-window"]
+  },
+  {
+    "id": "sql-indexes",
+    "categoryId": "sql",
+    "title": "Indexes",
+    "description": "An index (usually a B-tree) lets the database find rows without scanning the whole table. Index columns used in WHERE, JOIN and ORDER BY. A composite index (a, b) helps queries on a, or on a and b, but not on b alone. Indexes speed up reads and slow down writes.",
+    "codeExample": "CREATE INDEX idx_orders_customer_date ON orders (customer_id, created_at);\n\n-- Uses the index:\nSELECT * FROM orders WHERE customer_id = 7 ORDER BY created_at DESC LIMIT 20;\n\n-- Check the plan (PostgreSQL / SQLite):\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 7;",
+    "language": "sql",
+    "output": "SEARCH orders USING INDEX idx_orders_customer_date (customer_id=?)",
+    "commonMistakes": ["Wrapping indexed columns in functions (WHERE LOWER(email) = …), which bypasses the index.", "Leading wildcards (LIKE '%term') can't use a normal B-tree index.", "Adding an index for every column, which costs write speed and storage."],
+    "relatedTopics": ["sql-joins", "sd-caching"]
+  },
+  {
+    "id": "sql-window",
+    "categoryId": "sql",
+    "title": "Window functions",
+    "description": "Window functions compute values across related rows without collapsing them. ROW_NUMBER, RANK, running totals with SUM() OVER, and LAG/LEAD to compare with the previous or next row.",
+    "codeExample": "SELECT customer_id, created_at, total,\n  SUM(total) OVER (PARTITION BY customer_id ORDER BY created_at) AS running_total,\n  ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY total DESC) AS rank_in_customer\nFROM orders;",
+    "language": "sql",
+    "output": "customer_id | created_at | total | running_total | rank_in_customer\n7           | 2025-01-03 | 50    | 50            | 2\n7           | 2025-02-10 | 120   | 170           | 1",
+    "commonMistakes": ["Trying to filter on a window function in WHERE; wrap it in a subquery or CTE.", "Forgetting ORDER BY inside OVER for running totals.", "Confusing RANK (gaps after ties) with DENSE_RANK (no gaps)."],
+    "relatedTopics": ["sql-group-by"]
+  }
+]

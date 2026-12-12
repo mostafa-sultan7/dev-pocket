@@ -1,0 +1,46 @@
+[
+  {
+    "id": "linux-permissions",
+    "categoryId": "linux",
+    "title": "File permissions and chmod",
+    "description": "Each file has read (r=4), write (w=2) and execute (x=1) bits for the owner, the group and others. ls -l shows them as rwxr-xr-x. chmod accepts octal (755) or symbolic (u+x) modes, and chown changes the owner.",
+    "codeExample": "ls -l deploy.sh\nchmod 755 deploy.sh      # rwxr-xr-x\nchmod u+x,go-w notes.txt # symbolic form\nchmod 600 ~/.ssh/id_ed25519  # private key: owner read/write only\nsudo chown www-data:www-data /var/www -R",
+    "language": "bash",
+    "output": "-rw-r--r-- 1 ana staff 512 Jun  1 10:00 deploy.sh",
+    "commonMistakes": ["Using chmod 777 to 'fix' permission errors, which lets anyone modify the file.", "Forgetting x on directories: you need it to cd into or list them.", "SSH refusing keys that are too open; private keys must be 600."],
+    "relatedTopics": ["linux-find-grep", "docker-dockerfile"]
+  },
+  {
+    "id": "linux-find-grep",
+    "categoryId": "linux",
+    "title": "Finding files and text",
+    "description": "find searches the filesystem by name, type, size or time. grep searches file contents. Combine them with pipes or -exec. ripgrep (rg) is a faster grep that respects .gitignore, if it's installed.",
+    "codeExample": "find . -name \"*.log\" -mtime -1          # .log files changed in the last day\nfind . -type f -size +100M                # files larger than 100 MB\ngrep -rn \"TODO\" src/ --include=\"*.ts\"   # recursive, with line numbers\ngrep -c \"ERROR\" app.log                 # count matching lines\nfind . -name \"*.tmp\" -delete             # careful: deletes!",
+    "language": "bash",
+    "output": "src/api/users.ts:42:  // TODO: paginate results",
+    "commonMistakes": ["Running find -delete without first checking the same command without -delete.", "Forgetting to quote patterns like \"*.log\", so the shell expands them first.", "Searching node_modules unintentionally; exclude it with --exclude-dir=node_modules."],
+    "relatedTopics": ["linux-pipes", "regex-basics"]
+  },
+  {
+    "id": "linux-pipes",
+    "categoryId": "linux",
+    "title": "Pipes and redirection",
+    "description": "| sends one command's stdout into the next command. > overwrites a file, >> appends, 2> redirects stderr, and 2>&1 merges stderr into stdout. sort | uniq -c | sort -rn is a classic frequency count.",
+    "codeExample": "cat access.log | awk '{print $1}' | sort | uniq -c | sort -rn | head -3\nnpm run build > build.log 2>&1   # stdout and stderr to a file\necho \"done\" >> history.txt\ncommand 2>/dev/null              # hide errors",
+    "language": "bash",
+    "output": "  1520 203.0.113.7\n   842 198.51.100.4\n   311 192.0.2.15",
+    "commonMistakes": ["Writing 2>&1 > file (wrong order) instead of > file 2>&1.", "Using > when you meant >>, which overwrites the file.", "uniq without sort first; it only collapses adjacent duplicates."],
+    "relatedTopics": ["linux-find-grep", "linux-processes"]
+  },
+  {
+    "id": "linux-processes",
+    "categoryId": "linux",
+    "title": "Processes and ports",
+    "description": "ps and top show running processes. kill sends signals: TERM (15) asks a process to stop gracefully, and KILL (9) forces it. Find what's using a port with lsof or ss.",
+    "codeExample": "ps aux | grep node\ntop                      # interactive, q to quit\nlsof -i :3000            # what's listening on port 3000\nss -ltnp | grep 5432     # listening TCP sockets\nkill 12345               # graceful (SIGTERM)\nkill -9 12345            # force (SIGKILL), last resort",
+    "language": "bash",
+    "output": "node    12345 ana   23u  IPv4 0x...  TCP *:3000 (LISTEN)",
+    "commonMistakes": ["Reaching for kill -9 first, which skips cleanup handlers.", "Killing the grep process itself because it matches its own pattern.", "Running long jobs in a terminal without nohup, tmux or a service manager."],
+    "relatedTopics": ["linux-pipes", "docker-compose"]
+  }
+]
